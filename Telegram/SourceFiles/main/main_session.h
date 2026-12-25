@@ -9,6 +9,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include <rpl/filter.h>
 #include <rpl/variable.h>
+#include <QtCore/QStringList>
 #include "base/timer.h"
 
 class ApiWrap;
@@ -237,6 +238,13 @@ public:
 	[[nodiscard]] MTP::DcId mainDcId() const;
 	[[nodiscard]] MTP::Instance &mtp() const;
 	[[nodiscard]] const MTP::ConfigFields &serverConfig() const;
+	[[nodiscard]] int voxgramLayer() const {
+		return _voxgramLayer;
+	}
+	[[nodiscard]] bool supportsVoxgramFeature(const QString &feature) const {
+		return _voxgramFeatures.contains(feature);
+	}
+
 	[[nodiscard]] ApiWrap &api() {
 		return *_api;
 	}
@@ -286,9 +294,13 @@ private:
 	static constexpr auto kDefaultSaveDelay = crl::time(1000);
 
 	void appConfigRefreshed();
+	void negotiateVoxgramLayer();
 
 	const UserId _userId;
 	const not_null<Account*> _account;
+
+	int _voxgramLayer = 0;
+	QStringList _voxgramFeatures;
 
 	const std::unique_ptr<SessionSettings> _settings;
 	const std::unique_ptr<Data::Changes> _changes;

@@ -69,3 +69,14 @@ CI подставляет ключ из секрета репозитория `V
 ```
 python _apply_pubkey.py   # читает pubkey.asc из корня репозитория
 ```
+
+## Voxgram Layer 1
+
+Desktop keeps API layer 224. Each signed-in session requests vl.negotiate(1, 1)
+once, independently of other accounts. Feature availability is session-local.
+Check supportsVoxgramFeature before calling an optional extension.
+
+For a smoke test, sign in against VoxgramServer with VL 1 and check that
+voxgramLayer() returns 1 and an unknown feature returns false. Repeat with
+an older server or incompatible response. The layer should stay at zero
+and the chat list should still load. The UI is unchanged.

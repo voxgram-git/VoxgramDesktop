@@ -156,6 +156,7 @@ Session::Session(
 
 	_api->requestTermsUpdate();
 	_api->requestFullPeer(_user);
+	negotiateVoxgramLayer();
 
 	_api->instance().setUserPhone(_user->phone());
 
@@ -244,6 +245,26 @@ Session::Session(
 	) | rpl::on_next([=] {
 		appConfigRefreshed();
 	}, _lifetime);
+}
+
+void Session::negotiateVoxgramLayer() {
+	constexpr auto kVersion = 1;
+	api().request(MTPvl_Negotiate(
+		MTP_int(kVersion),
+		MTP_int(kVersion)
+	)).done([=](const MTPvl_Capabilities &result) {
+		const auto &data = result.data();
+		if (data.vversion().v != kVersion
+			|| data.vbase_layer().v != MTP::details::kCurrentLayer) {
+			return;
+		}
+		_voxgramLayer = data.vversion().v;
+		for (const auto &feature : data.vfeatures().v) {
+			_voxgramFeatures.push_back(qs(feature));
+		}
+	}).fail([] {
+		DEBUG_LOG(("Voxgram Layer negotiation unavailable."));
+	}).handleAllErrors().send();
 }
 
 void Session::appConfigRefreshed() {
