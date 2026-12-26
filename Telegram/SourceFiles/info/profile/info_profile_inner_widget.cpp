@@ -10,6 +10,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "info/info_controller.h"
 #include "info/info_memento.h"
 #include "info/profile/info_profile_widget.h"
+#include "info/profile/info_profile_wallet.h"
 #include "info/profile/info_profile_icon.h"
 #include "info/profile/info_profile_members.h"
 #include "info/profile/info_profile_music_button.h"
@@ -189,6 +190,9 @@ object_ptr<Ui::RpWidget> InnerWidget::setupContent(
 	}
 
 	auto result = object_ptr<Ui::VerticalLayout>(parent);
+	if (_peer->isSelf() && !_topic && !_sublist) {
+		AddWalletCard(result.data(), &_peer->session());
+	}
 	setupSavedMusic(result);
 	if (const auto user = _peer->asUser()) {
 		AddUnofficialSecurityRiskWarning(result.data(), user);

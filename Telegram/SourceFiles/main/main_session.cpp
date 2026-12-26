@@ -248,20 +248,22 @@ Session::Session(
 }
 
 void Session::negotiateVoxgramLayer() {
-	constexpr auto kVersion = 1;
+	constexpr auto kMinVersion = 1;
+	constexpr auto kMaxVersion = 2;
 	api().request(MTPvl_Negotiate(
-		MTP_int(kVersion),
-		MTP_int(kVersion)
+		MTP_int(kMinVersion),
+		MTP_int(kMaxVersion)
 	)).done([=](const MTPvl_Capabilities &result) {
 		const auto &data = result.data();
-		if (data.vversion().v != kVersion
+		if (data.vversion().v < kMinVersion
+			|| data.vversion().v > kMaxVersion
 			|| data.vbase_layer().v != MTP::details::kCurrentLayer) {
 			return;
 		}
-		_voxgramLayer = data.vversion().v;
 		for (const auto &feature : data.vfeatures().v) {
 			_voxgramFeatures.push_back(qs(feature));
 		}
+		_voxgramLayer = data.vversion().v;
 	}).fail([] {
 		DEBUG_LOG(("Voxgram Layer negotiation unavailable."));
 	}).handleAllErrors().send();

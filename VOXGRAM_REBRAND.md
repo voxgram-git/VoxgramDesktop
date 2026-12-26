@@ -70,13 +70,20 @@ CI подставляет ключ из секрета репозитория `V
 python _apply_pubkey.py   # читает pubkey.asc из корня репозитория
 ```
 
-## Voxgram Layer 1
+## Voxgram Layer 2
 
-Desktop keeps API layer 224. Each signed-in session requests vl.negotiate(1, 1)
+Desktop keeps API layer 224. Each signed-in session requests vl.negotiate(1, 2)
 once, independently of other accounts. Feature availability is session-local.
 Check supportsVoxgramFeature before calling an optional extension.
 
 For a smoke test, sign in against VoxgramServer with VL 1 and check that
 voxgramLayer() returns 1 and an unknown feature returns false. Repeat with
 an older server or incompatible response. The layer should stay at zero
-and the chat list should still load. The UI is unchanged.
+and the chat list should still load. Neither case should show the wallet.
+
+With VL 2 and wallet.balance, open My Profile and connect a Wallet from
+wallet.voxgram.fun. Verify the balance after switching back to Desktop.
+Check zero, one nanoVXC, a large fractional value and an offline explorer.
+The eye toggles privacy within the session. Reopen the profile and verify
+that a hidden amount remains hidden. Other profiles and saved sublists must
+never show the card. Disconnect in Wallet and check the unlinked state.

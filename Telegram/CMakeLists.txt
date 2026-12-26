@@ -1143,6 +1143,8 @@ PRIVATE
     info/profile/info_profile_emoji_status_panel.h
     info/profile/info_profile_inner_widget.cpp
     info/profile/info_profile_inner_widget.h
+    info/profile/info_profile_wallet.cpp
+    info/profile/info_profile_wallet.h
     info/profile/info_profile_members.cpp
     info/profile/info_profile_members.h
     info/profile/info_profile_members_controllers.cpp

@@ -239,10 +239,19 @@ public:
 	[[nodiscard]] MTP::Instance &mtp() const;
 	[[nodiscard]] const MTP::ConfigFields &serverConfig() const;
 	[[nodiscard]] int voxgramLayer() const {
-		return _voxgramLayer;
+		return _voxgramLayer.current();
+	}
+	[[nodiscard]] rpl::producer<int> voxgramLayerValue() const {
+		return _voxgramLayer.value();
 	}
 	[[nodiscard]] bool supportsVoxgramFeature(const QString &feature) const {
 		return _voxgramFeatures.contains(feature);
+	}
+	[[nodiscard]] bool walletBalanceHidden() const {
+		return _walletBalanceHidden;
+	}
+	void setWalletBalanceHidden(bool hidden) {
+		_walletBalanceHidden = hidden;
 	}
 
 	[[nodiscard]] ApiWrap &api() {
@@ -299,8 +308,9 @@ private:
 	const UserId _userId;
 	const not_null<Account*> _account;
 
-	int _voxgramLayer = 0;
+	rpl::variable<int> _voxgramLayer = 0;
 	QStringList _voxgramFeatures;
+	bool _walletBalanceHidden = false;
 
 	const std::unique_ptr<SessionSettings> _settings;
 	const std::unique_ptr<Data::Changes> _changes;

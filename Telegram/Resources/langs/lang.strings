@@ -503,4 +503,18 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 "lng_settings_touchbar_custom_emoji" = "Custom emoji in the Touch Bar picker";
 "lng_settings_touchbar_custom_first" = "Show custom emoji before standard emoji";
 "lng_mac_hold_to_quit" = "Hold {text} to Quit";
+"lng_vxc_open" = "Open Wallet";
+"lng_vxc_connect" = "Connect Wallet";
+"lng_vxc_unlinked" = "Wallet not linked";
+"lng_vxc_unavailable" = "Balance unavailable";
+"lng_vxc_loading" = "Loading…";
+"lng_vxc_hide" = "Hide balance";
+"lng_vxc_show" = "Show balance";
+"lng_vxc_open_ru" = "Открыть кошелёк";
+"lng_vxc_connect_ru" = "Подключить кошелёк";
+"lng_vxc_unlinked_ru" = "Кошелёк не привязан";
+"lng_vxc_unavailable_ru" = "Баланс недоступен";
+"lng_vxc_loading_ru" = "Загрузка…";
+"lng_vxc_hide_ru" = "Скрыть баланс";
+"lng_vxc_show_ru" = "Показать баланс";
 // Keys finished
