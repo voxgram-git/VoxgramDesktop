@@ -32,6 +32,31 @@ $strings = foreach ($key in $keys) {
 [IO.File]::WriteAllLines("$work\card.inc", [string[]]$functions, $utf8)
 [IO.File]::WriteAllLines("$work\strings.inc", [string[]]$strings, $utf8)
 Copy-Item "$PSScriptRoot\preview.cpp" $work.FullName
+Copy-Item "$PSScriptRoot\profile.h" $work.FullName
+$style = Get-Content "$root\SourceFiles\info\info.style" -Raw
+$metrics = foreach ($key in @(
+    'infoDesiredWidth', 'infoMinimalWidth', 'infoProfileTopBarPhotoTop',
+    'infoProfileTopBarPhotoSize', 'infoProfileTopBarTitleTop',
+    'infoProfileTopBarStatusTop', 'infoLayerTopBarHeight',
+    'infoProfileTopBarActionButtonSize', 'infoProfileSkip'
+)) {
+    if ($style -notmatch "(?m)^${key}: (\d+)px;") { throw "Missing $key" }
+    "constexpr auto $key = $($Matches[1]);"
+}
+if ($style -notmatch 'infoProfileTopBarHeightMax: (\d+)px \+ infoLayerTopBarHeight;') {
+    throw 'Check profile header geometry'
+}
+$metrics += "constexpr auto headerHeight = $($Matches[1]) + infoLayerTopBarHeight - infoProfileTopBarActionButtonSize;"
+[IO.File]::WriteAllLines("$work\metrics.inc", [string[]]$metrics, $utf8)
+$icons = foreach ($icon in @(
+    'menu/edit', 'menu/qr_code', 'menu/gift_premium', 'info/info_close',
+    'info/info_stories_archive', 'info/info_stories_recent'
+)) {
+    $name = Split-Path $icon -Leaf
+    Copy-Item "$root\Resources\icons\$icon.png" "$work\$name.png"
+    "<file>$name.png</file>"
+}
+[IO.File]::WriteAllText("$work\icons.qrc", "<RCC><qresource> $icons </qresource></RCC>", $utf8)
 Push-Location $work.FullName
 try {
     @'
@@ -41,6 +66,7 @@ CONFIG -= debug_and_release debug
 QMAKE_CXXFLAGS += /utf-8
 TARGET = VoxgramWalletPreview
 SOURCES = preview.cpp
+RESOURCES = icons.qrc
 '@ | Set-Content preview.pro -Encoding ascii
     & $Qmake preview.pro
     if ($LASTEXITCODE) { throw 'qmake failed' }

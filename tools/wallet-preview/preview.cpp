@@ -1,8 +1,11 @@
 #include <QtWidgets/QApplication>
+#include <QtWidgets/QCheckBox>
+#include <QtWidgets/QScrollArea>
+#include <QtWidgets/QScrollBar>
+#include <QtWidgets/QToolButton>
 #include <QtWidgets/QComboBox>
 #include <QtWidgets/QLabel>
 #include <QtWidgets/QLineEdit>
-#include <QtWidgets/QToolButton>
 #include <QtWidgets/QVBoxLayout>
 #include <QtGui/QPainter>
 #include <QtGui/QPainterPath>
@@ -50,7 +53,7 @@ struct Session {
 
 class WalletCard final : public QWidget {
 public:
-	WalletCard();
+	explicit WalletCard(QWidget *parent = nullptr);
 	void finishAnimation() {
 		_transition.stop();
 	}
@@ -84,7 +87,7 @@ private:
 
 #include "card.inc"
 
-WalletCard::WalletCard() {
+WalletCard::WalletCard(QWidget *parent) : QWidget(parent) {
 	setFixedHeight(resizeGetHeight(width()));
 	_eye->setStyleSheet("border:none;background:transparent");
 	_eye->setCursor(Qt::PointingHandCursor);
@@ -106,6 +109,8 @@ void WalletCard::setData(BalanceState state, const QString &nano) {
 	_transition.start();
 	update();
 }
+
+#include "profile.h"
 
 int Capture(const QString &file) {
 	auto card = WalletCard();
@@ -129,16 +134,36 @@ int Capture(const QString &file) {
 
 int main(int argc, char **argv) {
 	QApplication app(argc, argv);
+	if (app.arguments().size() == 3 && app.arguments()[1] == QStringLiteral("--profile")) {
+		return Preview::CaptureProfile(app.arguments()[2]);
+	}
 	if (app.arguments().size() == 3 && app.arguments()[1] == QStringLiteral("--png")) {
 		return Preview::Capture(app.arguments()[2]);
 	}
 	auto window = QWidget();
-	window.setWindowTitle(QStringLiteral("Voxgram • WalletCard • Qt %1").arg(qVersion()));
-	window.setMinimumWidth(310);
+	window.setWindowTitle(QStringLiteral("Voxgram • Мой профиль • Qt %1").arg(qVersion()));
+	window.setMinimumWidth(Preview::infoMinimalWidth);
 	const auto layout = new QVBoxLayout(&window);
-	layout->setContentsMargins(0, 8, 0, 10);
-	const auto card = new Preview::WalletCard();
-	layout->addWidget(card);
+	layout->setContentsMargins(0, 0, 0, 10);
+	const auto scroll = new QScrollArea();
+	scroll->setFrameShape(QFrame::NoFrame);
+	scroll->setWidgetResizable(true);
+	scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+	const auto profile = new Preview::Profile();
+	scroll->setWidget(profile);
+	layout->addWidget(scroll);
+	const auto card = profile->card();
+	const auto options = new QHBoxLayout();
+	options->setContentsMargins(16, 0, 16, 0);
+	const auto visible = new QCheckBox(QStringLiteral("Карточка VXC"));
+	visible->setChecked(true);
+	options->addWidget(visible);
+	options->addStretch();
+	QObject::connect(visible, &QCheckBox::toggled, profile, [=](bool enabled) {
+		profile->setWallet(enabled);
+		scroll->verticalScrollBar()->setValue(0);
+	});
+	layout->addLayout(options);
 	const auto controls = new QHBoxLayout();
 	controls->setContentsMargins(16, 0, 16, 0);
 	const auto state = new QComboBox();
@@ -153,9 +178,9 @@ int main(int argc, char **argv) {
 	theme->setCheckable(true);
 	controls->addWidget(state);
 	controls->addWidget(amount);
-	controls->addWidget(theme);
+	options->addWidget(theme);
 	layout->addLayout(controls);
-	const auto note = new QLabel(QStringLiteral("Демо · Сумма в наноVXC · Без подключения к сети"));
+	const auto note = new QLabel(QStringLiteral("Демо · Сумма в наноVXC"));
 	note->setAlignment(Qt::AlignCenter);
 	layout->addWidget(note);
 	const auto refresh = [=] {
@@ -166,14 +191,15 @@ int main(int argc, char **argv) {
 	};
 	QObject::connect(state, qOverload<int>(&QComboBox::currentIndexChanged), card, refresh);
 	QObject::connect(amount, &QLineEdit::textChanged, card, refresh);
-	const auto palette = [&window](bool light) {
+	const auto palette = [&window, profile](bool light) {
+		profile->setLight(light);
 		window.setStyleSheet(light
 			? "QWidget{background:white;color:#182433}"
 			: "QWidget{background:#17212b;color:#e3edf8}");
 	};
 	QObject::connect(theme, &QToolButton::toggled, &window, palette);
 	palette(false);
-	window.resize(408, 255);
+	window.resize(Preview::infoDesiredWidth, 848);
 	window.show();
 	return app.exec();
 }
