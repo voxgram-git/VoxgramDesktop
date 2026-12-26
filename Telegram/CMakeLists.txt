@@ -504,6 +504,7 @@ PRIVATE
     core/application.cpp
     core/design_studio.cpp
     core/design_studio.h
+    core/design_geometry.h
     core/design_panel.h
     core/application.h
     core/proxy_rotation_manager.cpp

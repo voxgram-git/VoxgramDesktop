@@ -1,5 +1,7 @@
 #pragma once
 
+#include "design_geometry.h"
+
 #include <QtCore/QFile>
 #include <QtCore/QVector>
 #include <QtCore/QMap>
@@ -113,6 +115,8 @@ public:
 		_speed->addItems({ QStringLiteral("Анимации · 1×"), QStringLiteral("0,5×"),
 			QStringLiteral("0,25×"), QStringLiteral("0,1×") });
 		layout->addWidget(_speed);
+		_geometry = new GeometryEditor(parent, _api.session);
+		layout->addWidget(_geometry);
 		const auto record = new QPushButton(QStringLiteral("Записать окно · 3 с в памяти"));
 		const auto discard = new QPushButton(QStringLiteral("Очистить"));
 		const auto recording = new QHBoxLayout();
@@ -177,6 +181,7 @@ public:
 		layout->addWidget(_status);
 		layout->addWidget(new QLabel(QStringLiteral("Ctrl + Alt + Shift + D · закрыть и сбросить")));
 		connect(&_poll, &QTimer::timeout, this, [this] {
+			_geometry->poll();
 			if (_session && _api.session() != _session) clearFrames();
 			if (_api.palette() != _current) {
 				_path.clear();
@@ -184,6 +189,10 @@ public:
 			}
 			if (!_path.isEmpty()) reloadFile();
 		});
+	}
+
+	void pickWidget() {
+		if (isVisible()) _geometry->selectUnderCursor();
 	}
 
 protected:
@@ -195,6 +204,7 @@ protected:
 
 	void closeEvent(QCloseEvent *event) override {
 		_poll.stop();
+		_geometry->restore();
 		clearFrames();
 		restore();
 		_speed->setCurrentIndex(0);
@@ -203,6 +213,8 @@ protected:
 	}
 
 private:
+	GeometryEditor *_geometry = nullptr;
+
 	void clearFrames() {
 		_recorder.stop();
 		_frames.clear();

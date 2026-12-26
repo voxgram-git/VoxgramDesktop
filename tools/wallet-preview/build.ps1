@@ -64,6 +64,7 @@ function Build-DesignPreview {
     if ($PanelTest) {
         Copy-Item "$PSScriptRoot\panel_test.cpp" "$work\preview.cpp"
         Copy-Item "$root\SourceFiles\core\design_panel.h" $work.FullName
+        Copy-Item "$root\SourceFiles\core\design_geometry.h" $work.FullName
     } else {
         Copy-Item "$PSScriptRoot\preview.cpp" $work.FullName
     }

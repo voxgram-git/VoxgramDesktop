@@ -30,6 +30,24 @@ int main(int argc, char **argv) {
 	auto panel = Core::Design::Panel(&target, api);
 	panel.setAttribute(Qt::WA_DontShowOnScreen);
 	panel.show();
+	const auto initial = QRect(5, 6, 70, 80);
+	using Core::Design::ParseGeometry;
+	if (ParseGeometry(QStringLiteral("_card->move(-2, 4);"), initial) != QRect(-2, 4, 70, 80)
+		|| ParseGeometry(QStringLiteral("resize(10,20);"), initial) != QRect(5, 6, 10, 20)
+		|| ParseGeometry(QStringLiteral("resize(1,2,3,4);"), initial).isValid()
+		|| ParseGeometry(QStringLiteral("move(x,2);"), initial).isValid()
+		|| ParseGeometry(QStringLiteral("resize(9000,20);"), initial).isValid()) return 10;
+	auto child = QWidget(&target);
+	child.setGeometry(initial);
+	auto editor = Core::Design::GeometryEditor(&target, api.session);
+	editor.selectWidget(&child);
+	const auto input = editor.findChild<QLineEdit*>();
+	input->textEdited(QStringLiteral("setGeometry(10, 20, 90, 100);"));
+	if (child.geometry() != QRect(10, 20, 90, 100)) return 11;
+	session = false;
+	editor.poll();
+	session = true;
+	if (child.geometry() != initial || input->isEnabled()) return 12;
 	app.processEvents();
 	if (panel.findChild<QListWidget*>()->count() != 2) return 4;
 	for (const auto box : panel.findChildren<QComboBox*>()) {

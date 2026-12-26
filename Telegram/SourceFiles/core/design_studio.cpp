@@ -81,6 +81,9 @@ void StartDesignStudio(QWidget *parent) {
 		}
 	}
 	const auto panel = new SessionPanel(parent, std::move(api));
+	const auto pick = new QShortcut(QKeySequence(u"Ctrl+Alt+Shift+G"_q), parent);
+	pick->setContext(Qt::ApplicationShortcut);
+	QObject::connect(pick, &QShortcut::activated, panel, [=] { panel->pickWidget(); });
 	const auto shortcut = new QShortcut(QKeySequence(u"Ctrl+Alt+Shift+D"_q), parent);
 	shortcut->setContext(Qt::ApplicationShortcut);
 	QObject::connect(shortcut, &QShortcut::activated, panel, [=] {
