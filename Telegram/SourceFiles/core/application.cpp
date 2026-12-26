@@ -6,6 +6,7 @@ For license and copyright information please follow this link:
 https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "core/application.h"
+#include "core/design_studio.h"
 
 #include "data/data_abstract_structure.h"
 #include "data/data_channel.h"
@@ -421,6 +422,9 @@ void Application::run() {
 	}
 
 	processCreatedWindow(_lastActivePrimaryWindow);
+	if (qEnvironmentVariableIntValue("VOXGRAM_DESIGN") == 1) {
+		StartDesignStudio(_lastActivePrimaryWindow->widget());
+	}
 }
 
 void Application::autoRegisterUrlScheme() {

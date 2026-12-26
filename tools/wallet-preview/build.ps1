@@ -5,6 +5,7 @@ param(
     [string]$Output = "$env:TEMP\VoxgramWalletPreview.exe",
     [string]$LiveDirectory,
     [switch]$RequireCache,
+    [switch]$PanelTest,
     [string]$CardSource = "$PSScriptRoot\..\..\Telegram\SourceFiles\info\profile\info_profile_wallet.cpp"
 )
 $ErrorActionPreference = 'Stop'
@@ -60,7 +61,12 @@ function Build-DesignPreview {
     }
     [IO.File]::WriteAllLines("$work\card.inc", [string[]]$functions, $utf8)
     [IO.File]::WriteAllLines("$work\strings.inc", [string[]]$strings, $utf8)
-    Copy-Item "$PSScriptRoot\preview.cpp" $work.FullName
+    if ($PanelTest) {
+        Copy-Item "$PSScriptRoot\panel_test.cpp" "$work\preview.cpp"
+        Copy-Item "$root\SourceFiles\core\design_panel.h" $work.FullName
+    } else {
+        Copy-Item "$PSScriptRoot\preview.cpp" $work.FullName
+    }
     $profile = ConvertTo-LiveSource ([IO.File]::ReadAllText("$PSScriptRoot\profile.h"))
     [IO.File]::WriteAllText("$work\profile.h", $profile, $utf8)
     Copy-Item "$PSScriptRoot\studio.h" $work.FullName

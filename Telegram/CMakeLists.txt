@@ -502,6 +502,9 @@ PRIVATE
     chat_helpers/ttl_media_layer_widget.cpp
     chat_helpers/ttl_media_layer_widget.h
     core/application.cpp
+    core/design_studio.cpp
+    core/design_studio.h
+    core/design_panel.h
     core/application.h
     core/proxy_rotation_manager.cpp
     core/proxy_rotation_manager.h

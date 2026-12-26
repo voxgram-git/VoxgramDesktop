@@ -72,6 +72,9 @@ python _apply_pubkey.py   # читает pubkey.asc из корня репози
 
 ## Voxgram Layer 2
 
+Для проверки интерфейса в клиенте доступен режим
+[Voxgram Design](tools/wallet-preview/README.md). При обычном запуске он выключен.
+
 Desktop keeps API layer 224. Each signed-in session requests vl.negotiate(1, 2)
 once, independently of other accounts. Feature availability is session-local.
 Check supportsVoxgramFeature before calling an optional extension.

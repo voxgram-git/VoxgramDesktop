@@ -412,6 +412,7 @@ jobs:
           set OUT=%TBUILD%\%REPO_NAME%\out\Release
           set QTBIN=%LibrariesPath%\Qt-6.11.0\bin
           mkdir artifact
+          copy /Y "%TBUILD%\%REPO_NAME%\tools\wallet-preview\Voxgram Design.cmd" artifact\
           if exist %OUT%\Voxgram.exe move %OUT%\Voxgram.exe artifact\
           if exist %OUT%\Telegram.exe move %OUT%\Telegram.exe artifact\Voxgram.exe
           if exist %OUT%\Updater.exe move %OUT%\Updater.exe artifact\
