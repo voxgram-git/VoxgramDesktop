@@ -14,7 +14,7 @@ jobs:
   linux:
     name: Ubuntu build
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 360
 
     env:
       IMAGE_TAG: voxgram:env
@@ -65,6 +65,18 @@ jobs:
           cache-from: type=gha,scope=env
           cache-to: type=gha,scope=env,mode=max
 
+      - name: Keep the pinned libdispatch epoll mask unsigned under Clang
+        shell: python
+        run: |
+          from pathlib import Path
+          source = Path("Telegram/ThirdParty/dispatch/src/event/event_epoll.c")
+          code = source.read_text()
+          old = "return dmn->dmn_events & ~dmn->dmn_disarmed_events;"
+          new = "return (uint32_t)dmn->dmn_events & ~(uint32_t)dmn->dmn_disarmed_events;"
+          if code.count(old) != 1:
+              raise SystemExit("Review the epoll compatibility patch for this libdispatch revision")
+          source.write_text(code.replace(old, new))
+
       - name: Build Voxgram Desktop.
         env:
           TDESKTOP_API_ID: ${{ secrets.TDESKTOP_API_ID || '17349' }}
@@ -80,6 +92,7 @@ jobs:
             /usr/src/tdesktop/Telegram/build/docker/centos_env/build.sh \
             -D CMAKE_BUILD_TYPE=Release \
             -D CMAKE_CONFIGURATION_TYPES=Release \
+              -D VOXGRAM_SKIP_APPSTREAM_CHANGELOG=ON \
             -D DESKTOP_APP_DISABLE_AUTOUPDATE=ON \
             -D DESKTOP_APP_DISABLE_CRASH_REPORTS=ON \
             -D DESKTOP_APP_ENABLE_LTO=ON \
