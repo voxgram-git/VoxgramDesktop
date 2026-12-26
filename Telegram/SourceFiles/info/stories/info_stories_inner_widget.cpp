@@ -23,6 +23,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "info/profile/info_profile_icon.h"
 #include "info/profile/info_profile_top_bar.h"
 #include "info/profile/info_profile_values.h"
+#include "info/profile/info_profile_wallet.h"
 #include "info/profile/info_profile_widget.h"
 #include "info/saved/info_saved_music_common.h"
 #include "info/stories/info_stories_albums.h"
@@ -300,6 +301,7 @@ void InnerWidget::startTop() {
 
 void InnerWidget::createProfileTop() {
 	startTop();
+	Profile::AddWalletCard(_top.data(), &_peer->session());
 
 	Info::Saved::SetupSavedMusic(
 		_top,

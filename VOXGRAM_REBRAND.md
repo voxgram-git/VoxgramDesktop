@@ -81,9 +81,11 @@ voxgramLayer() returns 1 and an unknown feature returns false. Repeat with
 an older server or incompatible response. The layer should stay at zero
 and the chat list should still load. Neither case should show the wallet.
 
-With VL 2 and wallet.balance, open My Profile and connect a Wallet from
+With VL 2 and wallet.balance, open My Profile from the main menu
+(Info::Stories), verify one card above the personal details, and connect a Wallet from
 wallet.voxgram.fun. Verify the balance after switching back to Desktop.
 Check zero, one nanoVXC, a large fractional value and an offline explorer.
 The eye toggles privacy within the session. Reopen the profile and verify
 that a hidden amount remains hidden. Other profiles and saved sublists must
-never show the card. Disconnect in Wallet and check the unlinked state.
+never show the card. Check the story archive and album picker for the same
+exclusion. Disconnect in Wallet and check the unlinked state.
