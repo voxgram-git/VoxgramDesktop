@@ -12,7 +12,13 @@ public:
 
 	void setWallet(bool enabled) {
 		_enabled = enabled;
-		_card->setVisible(enabled);
+		reveal(1.);
+	}
+
+	void reveal(double progress) {
+		_visibleHeight = _enabled ? qRound(_card->height() * progress) : 0;
+		_card->setVisible(_visibleHeight > 0);
+		_card->setMask(QRegion(0, 0, width(), _visibleHeight));
 		setFixedHeight(detailsTop() + 354);
 		update();
 	}
@@ -24,11 +30,12 @@ public:
 
 private:
 	int detailsTop() const {
-		return headerHeight + (_enabled ? _card->height() : 0);
+		return headerHeight + _visibleHeight;
 	}
 
 	void resizeEvent(QResizeEvent *) override {
 		_card->setGeometry(0, headerHeight, width(), _card->height());
+		_card->setMask(QRegion(0, 0, width(), _visibleHeight));
 	}
 
 	void paintEvent(QPaintEvent *) override {
@@ -108,6 +115,7 @@ private:
 
 	WalletCard * const _card = new WalletCard(this);
 	bool _enabled = true;
+	int _visibleHeight = 0;
 	bool _light = false;
 };
 
